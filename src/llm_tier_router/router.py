@@ -891,9 +891,10 @@ def resolve_runtime_policy(
         extras.append("cpu_offload_required")
     extra_str = f" [{', '.join(extras)}]" if extras else ""
 
+    eff_vendor = "cloud" if cloud_flag else hw.gpu_vendor
     reason = (
         f"model={model_tier} (params={params}B, quant={eff_quant}, cloud={cloud_flag}), "
-        f"hw={hw_tier} (vendor={hw.gpu_vendor}, vram_free={eff_vram_free}/{eff_vram_total}GB, "
+        f"hw={hw_tier} (vendor={eff_vendor}, vram_free={eff_vram_free}/{eff_vram_total}GB, "
         f"ram={eff_ram_total}GB) -> ctx={ctx}, schema={schema_mode}, subagents={max_conc}{extra_str}"
     )
 

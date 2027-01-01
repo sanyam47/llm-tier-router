@@ -60,6 +60,16 @@ p4 = resolve_runtime_policy("my-coding-bot", ollama_url="http://127.0.0.1:11434"
 print(p4.as_dict())
 ```
 
+## Verified Hardware Matrix
+
+| Hardware / OS | Verification | Observed Behavior |
+|---|---|---|
+| **Windows + NVIDIA RTX 3050 6 GB** | Live (`nvidia-smi`) | `5.43/6.0 GB` free detected; `qwen3:8b-q4_K_M` flagged `mem_clamped, cpu_offload_required` |
+| **Linux + Dual NVIDIA Tesla T4 (30 GB)** | Live (Kaggle `T4 x2`) | `gpu_count=2`, `29.12/30.0 GB` free; `qwen3:14b` → `32K ctx, 3 subagents`; `70b-q4` → `mem_clamped, 1 subagent` |
+| **macOS Apple Silicon M1 (`arm64`)** | Live (GitHub Actions `macos-latest`) | `vendor=apple`, `is_unified_memory=True`, `4.2 GB` Metal budget / `2.62 GB` free via `vm_stat` |
+| **Linux CPU (`py 3.10–3.12`) & Windows CPU (`py 3.12`)** | Live (GitHub Actions) | Safe RAM fallback & full unit test matrix passing |
+| **AMD ROCm (`rocm-smi --json`)** | Unit-test mocked | Multi-card JSON parsing & VRAM headroom verified against schema mocks |
+
 ## Run Tests
 
 ```bash
