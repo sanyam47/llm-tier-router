@@ -227,10 +227,13 @@ class TestLlmTierRouter(unittest.TestCase):
 
     def test_hardware_ttl_cache(self) -> None:
         fake_stdout = "RTX 4090, 24576, 20480\n"
-        with patch(
-            "llm_tier_router.router.subprocess.run",
-            return_value=subprocess.CompletedProcess([], 0, stdout=fake_stdout, stderr=""),
-        ) as mock_run:
+        with (
+            patch("llm_tier_router.router._detect_ram_gb", return_value=(32.0, 24.0)),
+            patch(
+                "llm_tier_router.router.subprocess.run",
+                return_value=subprocess.CompletedProcess([], 0, stdout=fake_stdout, stderr=""),
+            ) as mock_run,
+        ):
             hw1 = detect_hardware(cache_ttl_s=60.0)
             hw2 = detect_hardware(cache_ttl_s=60.0)
             self.assertEqual(hw1, hw2)
