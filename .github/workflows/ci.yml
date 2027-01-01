@@ -8,10 +8,22 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    name: ${{ matrix.os }} / py${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        include:
+          - os: ubuntu-latest
+            python-version: "3.10"
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
+          - os: macos-latest
+            python-version: "3.12"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,7 +31,18 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install package
         run: pip install -e ".[dev]"
-      - name: Run tests
+      - name: Run unit tests
         run: pytest -v
+      - name: Live hardware probe summary
+        shell: python
+        run: |
+          import json, platform
+          from llm_tier_router import detect_hardware, resolve_runtime_policy
+          hw = detect_hardware(force_refresh=True)
+          print("PLATFORM:", platform.system(), platform.machine())
+          print("LIVE_HW:", json.dumps(hw.as_dict(), indent=2))
+          print("POLICY_8B:", resolve_runtime_policy("qwen3:8b-q4_K_M").reason)
+          print("POLICY_CLOUD:", resolve_runtime_policy("cloud:gemini:gemini-2.5-flash", provider_max_ctx=1_000_000).reason)
       - name: Build distribution
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         run: python -m build
